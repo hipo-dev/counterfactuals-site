@@ -69,6 +69,7 @@ Object.assign(words,{
  rtag:['Archive  /  SIM-10K v1','历史实验  /  SIM-10K v1']
 });
 Object.assign(words,{
+ watchFilm:['Watch film','播放短片'],filmTitle:['Spot the break','哪一帧出了错'],takeTurn:['Your turn →','轮到你了 →'],
  vsNav:['vs AI','人机对战'],start:['Play against AI','挑战 AI'],skipToPlay:['Adjust gravity in the playground　↓','去物理实验场调节重力　↓'],
  duelTitle:['Human vs AI','你和 AI，谁能看出破绽？'],shareRound:['Share challenge ↗','分享这道题 ↗'],
  duelLead:['Watch two outcomes of the same event. Choose the one that breaks physics, then replay the model’s predictions.','同一场景，两种结果。选出违反物理规律的一段，再对照模型逐帧看。'],

@@ -72,7 +72,7 @@
    $('nextD').textContent=round===deck().count-1?tr('Play again ↻','再来一轮 ↻'):tr('Next round →','下一题 →');
  }
  const peak=()=>meta.lines[1].indexOf(Math.max(...meta.lines[1]));
- function shade(ctx,stream){
+ function drawMask(ctx,stream,frame,layer,meta,predictions,truth){
    if(layer==='none'||(layer==='truth'&&!stream))return;
    const ref=layer==='truth',raw=ref?truth:predictions,base=ref?0:stream*120*8192;
    const first=layer==='heat'?Math.max(0,frame-4):frame;
@@ -120,7 +120,7 @@
    contexts.forEach((ctx,i)=>{
      const s=i^side;
      ctx.drawImage(frames[frame],s*256,0,256,256,0,0,256,256);
-     if(answer!==null)shade(ctx,s);
+     if(answer!==null)drawMask(ctx,s,frame,layer,meta,predictions,truth);
    });
    $('duelTime').value=frame;
    $('duelFrame').textContent=String(frame).padStart(3,'0')+' / 119';
@@ -154,6 +154,23 @@
    for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
    return a;
  }
+ async function decodePair(item,signal,pending){
+     const bytes=new Uint8Array(await (await get('https://counterfactuals.world/content/media/duel/'+item.file,signal)).arrayBuffer());
+     const digest=await crypto.subtle.digest('SHA-256',bytes);
+     if(Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('')!==item.sha256)throw Error('Digest mismatch');
+     const view=new DataView(bytes.buffer);
+     let pos=0;
+     function part(){const len=view.getUint32(pos,true);pos+=4;const b=bytes.subarray(pos,pos+len);pos+=len;return b}
+     const head=JSON.parse(new TextDecoder().decode(part()));
+     if(head.id!==item.id)throw Error('Pair mismatch');
+     for(let i=0;i<120;i+=8){
+       if(signal.aborted)throw new Error("Cancelled");
+       pending.push(...await Promise.all(Array.from({length:8},()=>createImageBitmap(new Blob([part()],{type:'image/jpeg'})))));
+     }
+     const [pred,target]=await Promise.all([unpack(part()),unpack(part())]);
+     if(pos!==bytes.length||pending.some(f=>f.width!==512||f.height!==256)||pred.length!==1966080||target.length!==983040)throw Error('Invalid frames');
+     return {pred,target,head};
+ }
  async function load(){
    request?.abort();
    const ctrl=request=new AbortController(),signal=ctrl.signal;
@@ -178,20 +195,7 @@
      }
      const item=records[round];
      if(side===null)side=round===0&&shared&&item.file.startsWith(shared[1])?+shared[2]:Math.floor(Math.random()*2);
-     const bytes=new Uint8Array(await (await get('https://counterfactuals.world/content/media/duel/'+item.file,signal)).arrayBuffer());
-     const digest=await crypto.subtle.digest('SHA-256',bytes);
-     if(Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('')!==item.sha256)throw Error('Digest mismatch');
-     const view=new DataView(bytes.buffer);
-     let pos=0;
-     function part(){const len=view.getUint32(pos,true);pos+=4;const b=bytes.subarray(pos,pos+len);pos+=len;return b}
-     const head=JSON.parse(new TextDecoder().decode(part()));
-     if(head.id!==item.id)throw Error('Pair mismatch');
-     for(let i=0;i<120;i+=8){
-       if(id!==run)return;
-       pending.push(...await Promise.all(Array.from({length:8},()=>createImageBitmap(new Blob([part()],{type:'image/jpeg'})))));
-     }
-     const [pred,target]=await Promise.all([unpack(part()),unpack(part())]);
-     if(pos!==bytes.length||pending.some(f=>f.width!==512||f.height!==256)||pred.length!==1966080||target.length!==983040)throw Error('Invalid frames');
+     const {pred,target,head}=await decodePair(item,signal,pending);
      if(id!==run)return;
      predictions=pred;truth=target;frames=pending;meta=head;record=item;lock(false);$('duelLoad').hidden=true;
      if(answer!==null)films.forEach(b=>b.disabled=true);
@@ -251,6 +255,171 @@
  new MutationObserver(labels).observe(document.documentElement,{attributeFilter:['lang']});
  $('copyFallback').onclick=e=>e.target.select();
  lock(true);labels();
+ // This short replays the very same decoded frames as the game.
+ const dialog=$('film'),ctx=$('cut').getContext('2d');
+ let reels=[],elapsed=0,origin=0,filmRAF=0,filmRequest,rolling=false;
+ const clamp=t=>Math.min(1,Math.max(0,t));
+ const ramp=t=>clamp(t)**2*(3-2*clamp(t));
+ function wordsAt(s,x,y,size,col='#faf8f3',weight=640){
+   ctx.fillStyle=col;ctx.font=weight+' '+size+'px "Helvetica Neue",Arial,"PingFang SC",sans-serif';
+   ctx.fillText(s,x,y);
+ }
+ function ruler(s,x,y,col){
+   ctx.fillStyle=col;ctx.font='500 22px Menlo,monospace';ctx.fillText(s,x,y);
+ }
+ const orange='#ff6232',snow='#f4f1e8',ink='#151519';
+ function field(day){
+   ctx.fillStyle=day?snow:'#101012';ctx.fillRect(0,0,1600,900);
+   if(day){
+     ctx.fillStyle='#20203822';
+     for(let i=20;i<1600;i+=32)for(let j=20;j<900;j+=32)ctx.fillRect(i,j,1.5,1.5);
+   }else{
+     for(const [x,y,c]of [[1280,410,'#527ca461'],[190,610,'#cb431733']]){
+       const g=ctx.createRadialGradient(x,y,0,x,y,730);g.addColorStop(0,c);g.addColorStop(1,'#0000');
+       ctx.fillStyle=g;ctx.fillRect(0,0,1600,900);
+     }
+   }
+ }
+ const scratch=document.createElement('canvas');scratch.width=scratch.height=256;
+ const sc=scratch.getContext('2d');
+ function still(reel,frame,stream,x,y,w,mask='none'){
+   const {images,head,pred,target}=reels[reel];
+   sc.drawImage(images[frame],256*stream,0,256,256,0,0,256,256);
+   if(mask!=='none')drawMask(sc,stream,frame,mask,head,pred,target);
+   ctx.save();ctx.beginPath();ctx.roundRect(x,y,w,w,18);ctx.clip();
+   ctx.drawImage(scratch,x,y,w,w);ctx.restore();
+ }
+ function paintFilm(){
+   if(!reels.length)return;
+   const t=elapsed,day=t>=15.5&&t<22,c=day?ink:snow;
+   field(day);
+   if(t<22){
+     wordsAt('Counterfactuals',76,77,35,c);
+     ruler(t<10?'01    /    P U R E S I M     V 3':'02    /    R E A L 2 S I M     V 6',1060,75,c);
+   }
+   if(t<5){
+     const k=ramp((t-1.45)/.76),f=Math.min(119,Math.floor(t*24));
+     const w=622-60*k;
+     still(0,f,0,851-620*k,146,w);
+     if(k>0)still(0,f,1,851,146,w);
+     ctx.save();ctx.globalAlpha=1-k;
+     wordsAt(tr('One scene.','同一个场景。'),84,390,88);
+     wordsAt(tr('Watch closely.','看仔细。'),84,502,90,orange);
+     ctx.restore();
+     if(k>0){
+       ctx.fillStyle='#141418';ctx.fillRect(0,740,1600,160);
+       wordsAt('A',242,802,48);wordsAt('B',866,802,48,orange);
+       wordsAt(tr('Which one breaks physics?','哪边违反了物理规律？'),390,872,48);
+     }
+   }else if(t<10){
+     const f=Math.min(85,Math.floor(65+(t-5)*12));
+     still(0,f,1,846,143,628,t>6.5?'heat':'none');
+     wordsAt(tr('The AI chose B.','AI 选了 B。'),80,295,78);
+     wordsAt(tr('No alarm.','但它没报警。'),80,403,83,orange);
+     const a=reels[0].head.peaks;
+     for(let j=0;j<2;j++){
+       const y=510+86*j;
+       ruler('AB'[j]+'    '+a[j].toFixed(4),82,y,snow);
+       ctx.fillStyle='#ffffff22';ctx.fillRect(82,y+16,596,9);
+       ctx.fillStyle=j?orange:'#bfc9d1';ctx.fillRect(82,y+16,596*a[j]*ramp((t-5)/1.5),9);
+     }
+     ctx.fillStyle=snow;ctx.fillRect(380,474,2,171);
+     ruler(tr('ALARM  >  0.50','报警阈值  >  0.50'),379,690,snow);
+     ruler('S3-4502    /    CF29 + CF28',82,836,'#ccc7c5');
+   }else if(t<15.5){
+     const f=Math.min(119,Math.floor((t-10)*24)),p=ramp((t-10)/1.5);
+     still(1,f,0,807-598*p,143,590);still(1,f,1,807,143,590);
+     if(p>.98){
+       wordsAt(tr('Normal','正常'),212,793,38);
+       wordsAt(tr('Violation','反事实'),810,793,38,orange);
+     }
+     ruler('Eglwys Llansadwrn   /   Taffronaut1111   /   CC0   /   Adapted',81,864,'#cbcaca');
+   }else if(t<22){
+     const f=Math.min(93,Math.floor(58+(t-15.5)*12)),r=reels[1].head;
+     const layer=t>=19.5?'truth':'heat';
+     still(1,f,1,858,137,635,layer);
+     wordsAt(layer==='heat'?tr('AI prediction','模型预测'):tr('Target mask','真实标注'),83,280,84,ink);
+     wordsAt(tr('Frame ','第 ')+String(f).padStart(3,'0')+tr('',' 帧'),83,392,79,'#df4414');
+     ruler('CF29    /    '+r.lines[1][f].toFixed(4),86,504,ink);
+     ctx.fillStyle='#79716c';ctx.fillRect(85,652,630,2);
+     ctx.lineWidth=5;ctx.strokeStyle='#f35927';ctx.beginPath();
+     for(let i=0;i<=f;i++)ctx.lineTo(85+630*i/119,735-166*r.lines[1][i]);
+     ctx.stroke();ctx.fillStyle=ink;ctx.fillRect(85+630*f/119,550,3,206);
+     ruler('R6-155    /    '+(layer==='heat'?'CF28   ·   5-FRAME COVERAGE':'ANNOTATION   ·   PIXEL DIFFERENCE'),84,831,ink);
+   }else{
+     const t0=t-22;
+     for(let i=0;i<5;i++){
+       const a=i===4?.77*ramp((t0-.45)/.9):i===0?-.65*(1-ramp(t0/.55)):0;
+       const x=630+85*i,y=96,bx=x+228*Math.sin(a),by=y+228*Math.cos(a);
+       ctx.strokeStyle='#eae4da7a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(bx,by);ctx.stroke();
+       ctx.save();if(i!==4)ctx.filter='grayscale(1)';ctx.drawImage(cradleMetal,bx-42,by-42,84,84);ctx.restore();
+     }
+     ctx.textAlign='center';
+     wordsAt('Counterfactuals',800,538,109);
+     wordsAt(tr('Your turn.','轮到你了。'),800,668,78,orange);
+     ruler('C O U N T E R F A C T U A L S . W O R L D',800,818,snow);
+     ctx.textAlign='left';
+   }
+   for(const cut of [5,10,15.5,22]){
+     const u=(t-cut+.22)/.52;
+     if(u>0&&u<1){
+       const x=ramp(u)*2050-230;
+       const g=ctx.createLinearGradient(x-205,0,x+7,0);g.addColorStop(0,'#ff5a1700');g.addColorStop(.94,'#ff632bb0');g.addColorStop(1,'#fff7d4');
+       ctx.fillStyle=g;ctx.fillRect(x-205,0,212,900);
+     }
+   }
+   $('filmSeek').value=Math.round(t*100);$('filmClock').textContent='0:'+String(Math.floor(t)).padStart(2,'0')+' / 0:26';
+ }
+ function filmTick(now){
+   if(!rolling)return;
+   elapsed=Math.min(26,(now-origin)/1000);paintFilm();
+   if(elapsed>=26){roll(false);return}
+   filmRAF=requestAnimationFrame(filmTick);
+ }
+ function roll(on){
+   cancelAnimationFrame(filmRAF);rolling=on;
+   if(on&&elapsed>=26)elapsed=0;
+   origin=performance.now()-1000*elapsed;
+   $('filmToggle').querySelector('use').setAttribute('href',on?'#pause':'#play');
+   $('filmToggle').ariaLabel=on?tr('Pause film','暂停短片'):tr('Play film','播放短片');
+   if(on)filmRAF=requestAnimationFrame(filmTick);
+ }
+ async function playFilm(){
+   if(!dialog.open)dialog.showModal();
+   const ctrl=filmRequest=new AbortController();
+   const status=$('filmState');
+   status.hidden=false;status.disabled=true;status.textContent=tr('Preparing two scenes…','正在载入两个场景…');
+   $('filmToggle').disabled=$('filmSeek').disabled=true;
+   $('filmSeek').ariaLabel=tr('Film timeline','短片时间轴');$('filmClose').ariaLabel=tr('Close film','关闭短片');
+   const cache=[];
+   const timer=setTimeout(()=>ctrl.abort(),45000);
+   try{
+     for(const [key,id]of [['sim','S3-4502'],['real','R6-155']]){
+       const catalog=await (await get('./research/'+decks[key].path,ctrl.signal)).json();
+       const images=[],clip={images};cache.push(clip);
+       Object.assign(clip,await decodePair(catalog.find(r=>r.id===id),ctrl.signal,images));
+     }
+     if(ctrl.signal.aborted)throw Error('Stopped');
+     reels=cache;elapsed=0;status.hidden=true;
+     $('filmToggle').disabled=$('filmSeek').disabled=false;
+     paintFilm();roll(true);
+   }catch{
+     cache.forEach(r=>r.images.forEach(image=>image.close()));
+     if(dialog.open&&ctrl===filmRequest){status.disabled=false;status.textContent=tr('Retry','重新播放')}
+   }finally{clearTimeout(timer)}
+ }
+ $('filmState').onclick=$('openFilm').onclick=playFilm;
+ $('filmClose').onclick=$('filmGo').onclick=()=>dialog.close();
+ $('filmSeek').oninput=e=>{roll(false);elapsed=+e.target.value/100;paintFilm()};
+ $('filmToggle').onclick=()=>roll(!rolling);
+ dialog.onclose=()=>{
+   filmRequest?.abort();roll(false);reels.forEach(r=>r.images.forEach(image=>image.close()));reels=[];
+   if(location.hash==='#film')history.replaceState(null,'',location.pathname+location.search);
+ };
+ dialog.addEventListener('keydown',e=>{e.stopPropagation();if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();roll(!rolling)}});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&rolling)roll(false)});
+ if(location.hash==='#film')playFilm();
+
 })();
 
 // Point mass with normal restitution and Coulomb friction, in SI units.

@@ -11,14 +11,14 @@
 <link rel="preconnect" href="https://sara-52-193-238-230.sslip.io">
 <link rel="stylesheet" href="./research/site.css">
 <script src="./research/data.js" defer></script>
-<script src="./research/site.js" defer></script>
+<script src="./research/site.js?v=duel2-film1" defer></script>
 <link rel="stylesheet" href="./research/edition.css">
 <script src="./research/cradle.js" defer></script>
 <link rel="stylesheet" href="./research/lab.css">
 <script src="./research/audit.js" defer></script>
 <script src="./research/lab.js" defer></script>
-<link rel="stylesheet" href="./research/arena.css">
-<script src="./research/arena.js" defer></script>
+<link rel="stylesheet" href="./research/arena.css?v=duel2-film1">
+<script src="./research/arena.js?v=duel2-film1" defer></script>
 </head>
 <body id="top">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -42,8 +42,9 @@
 <h1 data-t="title"></h1>
 <p data-t="lead"></p>
 <div class="hero-links"><a href="#duel" class="cta"><span data-t="start"></span><svg><use href="#arr"/></svg></a>
-<button id="indexHero"><span data-t="index"></span><svg><use href="#out"/></svg></button></div>
-<a class="sandboxLink" href="#playground" data-t="skipToPlay"></a>
+<button id="openFilm"><svg><use href="#play"/></svg><span data-t="watchFilm"></span><small>0:26</small></button></div>
+<div class="quick"><button id="indexHero"><span data-t="index"></span><svg><use href="#out"/></svg></button>
+<a class="sandboxLink" href="#playground" data-t="skipToPlay"></a></div>
 </div>
 <div class="sculpture">
 <div class="instrument" aria-hidden="true"><span>01　/　NEWTON</span><span id="angleRead"></span></div>
@@ -55,6 +56,11 @@
 <div class="rail-title wrap"><button id="railPause"><svg><use href="#pause"/></svg></button><span data-t="gallery"></span><i></i><button id="shuffle"><svg viewBox="0 0 24 24"><path d="M3 6h3c4 0 7 12 12 12h3m-4-4 4 4-4 4M3 18h3q2 0 4-4M14 9q2-3 4-3h3m-4-4 4 4-4 4"/></svg><span data-t="random"></span></button></div>
 <div class="belt" id="belt"></div>
 </div></div>
+<dialog id="film" aria-labelledby="filmTitle">
+<div class="filmTop"><strong id="filmTitle">Counterfactuals　/　<span data-t="filmTitle"></span></strong><button id="filmClose" aria-label="Close">×</button></div>
+<div class="filmScreen"><canvas id="cut" width="1600" height="900" aria-label="Counterfactuals"></canvas><button id="filmState"></button></div>
+<div class="transport"><button id="filmToggle"><svg><use href="#pause"/></svg></button><input type="range" min="0" max="2600" value="0" id="filmSeek"><output id="filmClock">0:00 / 0:26</output><a href="#duel" id="filmGo" data-t="takeTurn"></a></div>
+</dialog>
 <main>
 <div class="chapters"><div class="wrap">
 <a href="#top" class="up"><span>↑</span> <b>Counterfactuals</b></a>
