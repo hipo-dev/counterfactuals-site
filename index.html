@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Counterfactual Physics · Hippocampal Research</title>
+<meta name="description" content="Explore paired videos and study how well a model can localize violations of physical laws in time and space.">
+<meta property="og:title" content="Counterfactual Physics · Human vs AI">
+<meta property="og:description" content="Can you spot the violation? Play against a video model and replay its predictions, frame by frame.">
+<meta property="og:type" content="website">
+<meta name="referrer" content="no-referrer">
+<link rel="preconnect" href="https://sara-52-193-238-230.sslip.io">
+<link rel="stylesheet" href="./research/site.css">
+<script src="./research/data.js" defer></script>
+<script src="./research/site.js" defer></script>
+<link rel="stylesheet" href="./research/edition.css">
+<script src="./research/cradle.js" defer></script>
+<link rel="stylesheet" href="./research/lab.css">
+<script src="./research/audit.js" defer></script>
+<script src="./research/lab.js" defer></script>
+<link rel="stylesheet" href="./research/arena.css">
+<script src="./research/arena.js" defer></script>
+</head>
+<body id="top">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="orbit" viewBox="0 0 42 42"><circle cx="21" cy="21" r="17"/><ellipse cx="21" cy="21" rx="19.5" ry="8" transform="rotate(-44 21 21)"/><ellipse cx="21" cy="21" rx="8" ry="19.5" transform="rotate(-44 21 21)"/><circle cx="21" cy="21" r="4" fill="currentColor"/></symbol>
+<symbol id="arr" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+<symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l14-8z" fill="currentColor"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M7 4v16M17 4v16" stroke-width="5"/></symbol>
+<symbol id="step" viewBox="0 0 24 24"><path d="M5 5v14l11-7z" fill="currentColor"/><path d="M19 5v14"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+</defs></svg>
+<div class="cover">
+<header><div class="head wrap">
+<a class="brand" href="#top"><svg viewBox="0 0 55 38"><path d="M5 3v18M18 3v18M31 3v18M44 3l6 10" stroke-width="1.5"/><g fill="currentColor" stroke="none"><circle cx="5" cy="27" r="5"/><circle cx="18" cy="27" r="5"/><circle cx="31" cy="27" r="5"/><circle cx="49" cy="17" r="5.5" fill="#ff6635"/></g></svg>Counterfactuals</a>
+<nav id="siteNav"><a href="#duel" data-t="vsNav"></a><a href="#lab" data-t="labNav"></a><a href="#explore" data-t="explore"></a><a href="#data" data-t="data"></a><a href="#results" data-t="results"></a></nav>
+<div class="actions"><button id="lang">中文</button><a class="archive" href="https://counterfactuals.world/index.html"><span data-t="archive"></span><svg><use href="#out"/></svg></a><button id="mobileNav" aria-expanded="false" aria-controls="siteNav" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M2 7h20M2 16h20"/></svg></button></div>
+</div></header>
+<section class="hero wrap">
+<div class="mast">
+<div class="issue"><span></span>HIPPOCAMPAL　 /　 PHYSICS LAB</div>
+<h1 data-t="title"></h1>
+<p data-t="lead"></p>
+<div class="hero-links"><a href="#duel" class="cta"><span data-t="start"></span><svg><use href="#arr"/></svg></a>
+<button id="indexHero"><span data-t="index"></span><svg><use href="#out"/></svg></button></div>
+<a class="sandboxLink" href="#playground" data-t="skipToPlay"></a>
+</div>
+<div class="sculpture">
+<div class="instrument" aria-hidden="true"><span>01　/　NEWTON</span><span id="angleRead"></span></div>
+<canvas id="cradle" tabindex="0" aria-label="Newton’s cradle. Drag either outer ball or press left and right arrow keys."></canvas>
+<div class="law"><div><button data-law="normal" aria-pressed="true" data-t="normal"></button><button data-law="break" aria-pressed="false" data-t="impossible"></button></div><button id="freeze" aria-label="Pause or play"><svg><use href="#pause"/></svg></button></div>
+<div id="instruction" data-t="pull"></div></div>
+</section>
+<div class="ribbon">
+<div class="rail-title wrap"><button id="railPause"><svg><use href="#pause"/></svg></button><span data-t="gallery"></span><i></i><button id="shuffle"><svg viewBox="0 0 24 24"><path d="M3 6h3c4 0 7 12 12 12h3m-4-4 4 4-4 4M3 18h3q2 0 4-4M14 9q2-3 4-3h3m-4-4 4 4-4 4"/></svg><span data-t="random"></span></button></div>
+<div class="belt" id="belt"></div>
+</div></div>
+<main>
+<div class="chapters"><div class="wrap">
+<a href="#top" class="up"><span>↑</span> <b>Counterfactuals</b></a>
+<div id="sections"><a href="#duel" data-t="vsNav"></a><a href="#lab" data-t="labNav"></a><a href="#explore" data-t="explore"></a><a href="#data" data-t="data"></a><a href="#results" data-t="results"></a></div>
+<button id="switchLang">中文</button>
+</div></div>
+<section class="chapter wrap" id="duel">
+<div class="kicker">01　/　Human vs AI　 ·　 103 PAIRS</div>
+<div class="duelHead"><h2 data-t="duelTitle"></h2><button class="shareD" id="sendRound" data-t="shareRound"></button></div>
+<div class="duelIntro"><p class="duelLead" data-t="duelLead"></p>
+<div class="switches" id="duelSets"><button data-deck="sim" aria-pressed="true">PureSim <small>50</small></button><button data-deck="real" aria-pressed="false">Real2Sim <small>53</small></button></div></div>
+<div id="sharePanel" hidden><input id="copyFallback" readonly aria-label="Challenge URL"><span role="status" id="shareResult"></span></div>
+<div class="duelBoard">
+<div class="duelScore"><span id="roundNo"></span><span id="match"></span></div>
+<div class="players">
+<div>
+<div class="films">
+<button id="film0" disabled><canvas width="256" height="256"></canvas><span>A</span></button>
+<button id="film1" disabled><canvas width="256" height="256"></canvas><span>B</span></button>
+<button id="duelLoad" aria-live="polite"></button>
+</div>
+<div class="transport">
+<button id="duelPlay"><svg><use href="#pause"/></svg></button>
+<button id="less">−1</button>
+<div><input id="duelTime" type="range" value="0" min="0" max="119" step="1"></div>
+<button id="more">+1</button><output id="duelFrame">000 / 119</output>
+</div>
+<div id="duelAnalysis" hidden>
+<div class="signalKey"><span>CF29　 <b>A</b>　<strong>B</strong></span><span id="signalValues"></span></div>
+<canvas id="signal" width="1080" height="160"></canvas>
+<div class="signalKey"><button id="goOnset"></button><button id="goPeak"></button></div>
+</div>
+</div>
+<div class="duelAside">
+<div id="pickD">
+<div class="mono">A　/　B</div><h3 data-t="duelQ"></h3><p data-t="duelHelp"></p>
+<div id="human"><button disabled>A</button><button disabled>B</button></div>
+</div>
+<div id="reviewD" hidden>
+<h3 id="winner" aria-live="polite"></h3><p id="aiPick"></p>
+<div id="layerButtons"><button data-layer="heat" data-t="duelHeat"></button><button data-layer="pred" data-t="duelMask"></button><button data-layer="truth" data-t="duelLabel"></button><button data-layer="none" data-t="duelRaw"></button></div>
+<div id="spectrum"></div><p id="mapHelp"></p>
+<button id="nextD" class="cta"></button>
+</div>
+<p id="duelSource" class="mono"></p>
+</div>
+</div>
+</div>
+<div class="labnote"><p id="duelLimit"></p></div>
+<div id="sourceD" hidden></div>
+
+<details class="protocol"><summary data-t="duelStudy"></summary><p id="duelMethod"></p></details>
+</section>
+<section class="chapter wrap" id="lab">
+<div class="kicker" data-t="labTag"></div>
+<h2 data-t="labTitle"></h2>
+<div class="labintro"><p data-t="labLead"></p>
+<div class="switches" id="outcome"><button data-motion="stop" aria-pressed="true" data-t="stop"></button><button data-motion="fall" aria-pressed="false" data-t="fall"></button></div></div>
+<div class="bench">
+<div class="twins">
+<div><div class="benchHead"><small>A</small><span data-t="solid"></span></div>
+<canvas id="solid" width="1120" height="672" aria-hidden="true"></canvas>
+<div class="judgment" id="judgeA"></div></div>
+<div><div class="benchHead"><small>B</small><span data-t="openGap"></span></div>
+<canvas id="gap" width="1120" height="672" aria-hidden="true"></canvas>
+<div class="judgment" id="judgeB"></div></div>
+</div>
+<div class="transport">
+<button id="benchPlay"><svg><use href="#pause"/></svg></button>
+<button id="benchReset"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 6M4 4v7h7"/></svg></button>
+<div><input type="range" id="benchTime" min="0" max="96" step="1" value="0"><i></i></div>
+<output id="benchFrame" for="benchTime"></output>
+<button id="benchContact" data-t="atContact"></button>
+</div>
+</div>
+<div class="labnote"><p data-t="labNote"></p><a href="#explore"><span data-t="nextBlind"></span> ↓</a></div>
+<details class="protocol"><summary data-t="howStudy"></summary><p data-t="protocol"></p></details>
+<div id="playground">
+<div class="kicker">Physics Playground</div><div class="duelHead"><h3 data-t="sandboxTitle"></h3><button id="resetParams" data-t="defaults"></button></div>
+<div class="sand">
+<div><canvas id="trackBall" width="1440" height="620" aria-hidden="true"></canvas>
+<div class="transport"><button id="simPlay"><svg><use href="#pause"/></svg></button><button id="simRestart">↺</button><input type="range" id="simTime" min="0" max="500" value="0"><output id="simOut"></output></div></div>
+<div class="levers">
+<label><span data-t="gravity"></span><output></output><input type="range" id="gravity" min="1" max="20" step=".1" value="9.8"></label>
+<label><span data-t="bounce"></span><output></output><input type="range" id="bounce" min="0" max="1" step=".01" value=".72"></label>
+<label><span data-t="resist"></span><output></output><input type="range" id="resist" min="0" max=".6" step=".01" value=".05"></label>
+<label class="floorSwitch"><input type="checkbox" id="floorOn" checked><span data-t="floorText"></span></label>
+</div></div>
+<p data-t="simNote"></p>
+</div>
+</section>
+<section id="explore" class="wrap">
+<div class="kicker" data-t="challenge"></div>
+<div class="testhead"><h2 data-t="which"></h2><div id="tally"></div></div>
+<div class="theater">
+<div class="stage" id="stage">
+<div class="screens">
+<video muted playsinline preload="auto" loop hidden id="movie"></video>
+<div><canvas width="416" height="416" id="left"></canvas><span class="flag" id="a"></span><button class="guess" id="pickA">A</button></div>
+<div><canvas width="416" height="416" id="right"></canvas><span class="flag second" id="b"></span><button class="guess" id="pickB">B</button></div>
+<div id="status" role="status" hidden></div>
+</div>
+<div class="bar">
+<button id="toggle"><svg><use href="#play"/></svg></button>
+<button id="back" class="flip"><svg><use href="#step"/></svg></button><button id="next"><svg><use href="#step"/></svg></button>
+<div class="track"><input type="range" min="0" max="119" step="1" value="0" id="time"><i id="tick"></i></div>
+<output id="frame">0.00 / 5s</output>
+<select id="speed" aria-label="Playback speed"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+<button id="expand"><svg><use href="#expand"/></svg></button>
+</div>
+<div class="toolbar" id="toolbar"><div id="views"></div><button id="jump"></button></div>
+</div>
+<aside>
+<div id="brief"><div class="mono" data-t="question"></div><h3 id="questionTitle"></h3><p id="explanation" aria-live="polite"></p><div id="vote"><button data-pick="0" data-t="chooseA"></button><button data-pick="1" data-t="chooseB"></button></div>
+<button id="again" class="cta"><span data-t="another"></span><svg><use href="#arr"/></svg></button>
+</div><div id="credit"></div>
+<button id="browse" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><span data-t="browse"></span></button>
+</aside></div>
+<div class="pickline"><span data-t="scenes"></span><div class="aside-bottom"><button class="flip" id="prevpage"><svg><use href="#arr"/></svg></button><div id="dots"></div><span id="count" hidden></span><button id="nextpage"><svg><use href="#arr"/></svg></button></div></div>
+<div id="choices"></div>
+</section>
+<dialog id="library" aria-labelledby="lib-title"><div class="libHead"><h3 id="lib-title" data-t="library"></h3><button id="close" aria-label="Close">×</button></div>
+<p data-t="libnote"></p><div class="filters"><input type="search" id="search" aria-label="Search" autocomplete="off"><select id="source" aria-label="Dataset"><option value="all" data-t="all"></option><option value="sim">SIM-10K</option><option value="real">Real2Sim</option></select></div>
+<div id="matches"></div><div class="paging"><button id="libback" class="flip"><svg><use href="#arr"/></svg></button><output id="position"></output><button id="libnext"><svg><use href="#arr"/></svg></button></div></dialog>
+<section class="chapter wrap" id="data">
+<div class="kicker" data-t="dtag"></div><h2 data-t="dtitle"></h2>
+<p class="copy" data-t="dbody"></p>
+<div class="sets"><article><div id="sim-strip" class="strip"></div><div class="mono">SIM-10K　/　v3</div><h3 data-t="simtitle"></h3><p data-t="simbody"></p><a href="https://sara-52-193-238-230.sslip.io/motion-10000/" target="_blank" rel="noopener"><span data-t="simlink"></span><svg><use href="#out"/></svg></a></article>
+<article><div id="real-strip" class="strip"></div><div class="mono">Real2Sim-1K　/　v6</div><h3 data-t="realtitle"></h3><p data-t="realbody"></p><a href="https://sara-52-193-238-230.sslip.io/real-motion-1000/" target="_blank" rel="noopener"><span data-t="reallink"></span><svg><use href="#out"/></svg></a></article></div>
+<section class="loupe" id="compare">
+<div class="loupe-copy">
+<div class="mono">Real2Sim　 /　 05</div>
+<h3 data-t="wipeTitle"></h3>
+<p data-t="wipeText"></p>
+<div id="wipeSamples"></div>
+<div id="wipeLegend"></div>
+<p id="wipeCredit"></p>
+</div>
+<div class="glass">
+<div id="split">
+<video playsinline loop muted preload="none" id="wipeVideo" hidden></video>
+<canvas id="wipeCanvas" width="640" height="640"></canvas>
+<span id="orig"></span><span id="alt"></span>
+<div class="handle"><b>‹　›</b></div>
+<input type="range" value="50" min="0" max="100" id="divider" aria-label="Move comparison divider">
+<div id="wipeState" role="status"></div>
+</div>
+<div id="wipeTools">
+<button id="wipeToggle" aria-label="Play or pause"><svg><use href="#pause"/></svg></button>
+<input type="range" id="wipeTime" aria-label="Video frame" min="0" max="119" value="0"><output id="wipeFrame">000 / 119</output>
+</div></div>
+</section>
+<div class="chart"><div><h3 data-t="ctitle"></h3><div id="tabs"></div></div><div id="plot"></div><div class="axis"><span>0 s</span><span>1.25 s</span><span>2.50 s</span><span>3.75 s</span><span>5 s</span></div><p id="readout" aria-live="polite"></p></div>
+<p class="copy" data-t="cbody"></p>
+</section>
+<section class="chapter wrap" id="method">
+<div class="kicker" data-t="mtag"></div><h2 data-t="mtitle"></h2><p class="copy" data-t="mbody"></p>
+<div class="pipeline" id="pipeline"></div>
+<div class="note"><b data-t="q"></b><p data-t="answer"></p></div>
+</section>
+<section class="chapter wrap" id="results">
+<div class="kicker" data-t="auditTag"></div><h2 data-t="auditTitle"></h2>
+<div class="labintro"><p data-t="auditLead"></p>
+<div class="switches" id="cohort"><button data-set="all" aria-pressed="true" data-t="both"></button><button data-set="S3" aria-pressed="false">PureSim v3</button><button data-set="R6" aria-pressed="false">Real2Sim v6</button></div></div>
+<div class="audit">
+<div class="steps" id="checks">
+<button data-stage="0"><span data-t="detect"></span></button>
+<button data-stage="1"><span data-t="point"></span></button>
+<button data-stage="2"><span data-t="clean"></span></button>
+<button data-stage="3"><span id="earlyRule"></span></button>
+</div>
+<div class="summary"><div id="auditCount" aria-live="polite"></div><div class="tallyDots" aria-hidden="true"></div><p id="auditInfo"></p></div>
+</div>
+<div class="tune"><span data-t="tolerance"></span><div class="switches" id="slack"><button data-slack="0" aria-pressed="true">0</button><button data-slack="4" aria-pressed="false">4</button><button data-slack="8" aria-pressed="false">8</button><button data-slack="15" aria-pressed="false">15</button></div>
+<p id="normalFP"></p></div>
+<p class="caveat" data-t="auditNote"></p>
+<details class="archiveResults"><summary data-t="past"></summary>
+<div class="kicker" data-t="rtag"></div><h2 data-t="rtitle"></h2><p class="copy" data-t="rbody"></p>
+<div class="scores" id="scores"></div>
+<p class="copy" data-t="limit"></p>
+<div class="shift-study">
+<div><div class="mono" data-t="slabel"></div><h3 data-t="shift"></h3><p data-t="shiftText"></p>
+<div class="choices" id="offsets"></div></div><div id="matrixWrap"><div id="matrix" aria-hidden="true"></div><div class="rate"><strong id="percent"></strong><span id="matchcount" aria-live="polite"></span></div></div>
+</div>
+<details open><summary data-t="pairtitle"></summary><p data-t="pairbody"></p></details>
+<details><summary data-t="testtitle"></summary><p data-t="testbody"></p></details>
+</details>
+</section>
+<section class="chapter wrap colophon"><div><div class="kicker" data-t="about"></div><h2 data-t="research"></h2><p data-t="owner"></p></div><div><a href="https://counterfactuals.world/index.html"><span data-t="archive"></span><svg><use href="#arr"/></svg></a><a href="https://counterfactuals.world/taxonomy.html"><span data-t="taxonomy"></span><svg><use href="#arr"/></svg></a><a href="#explore"><span data-t="return"></span><svg><use href="#arr"/></svg></a></div></section>
+</main>
+<footer><div class="wrap"><span>© 2026 Hippocampal, Inc.</span><span data-t="foot"></span></div></footer>
+</body></html>
