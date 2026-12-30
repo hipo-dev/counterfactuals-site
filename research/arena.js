@@ -372,7 +372,7 @@
  }
  function filmTick(now){
    if(!rolling)return;
-   elapsed=Math.min(26,(now-origin)/1000);paintFilm();
+   elapsed=Math.max(0,Math.min(26,(now-origin)/1000));paintFilm();
    if(elapsed>=26){roll(false);return}
    filmRAF=requestAnimationFrame(filmTick);
  }
